@@ -1,16 +1,8 @@
-*,
-*::before,
-*::after {
+.app,
+.app *,
+.app *::before,
+.app *::after {
   box-sizing: border-box;
-}
-
-html,
-body {
-  height: 100%;
-  margin: 0;
-  overflow: hidden;
-  background: #0a0a0b;
-  overscroll-behavior: none;
 }
 
 .app {
@@ -146,13 +138,4 @@ body {
     inset 0 0 0 1px rgba(255, 255, 255, 0.8),
     inset 0 2px 3px rgba(255, 255, 255, 0.6),
     inset 0 -3px 6px rgba(255, 255, 255, 0.3);
-}
-
-.noscript {
-  position: fixed;
-  inset: auto 0 12px 0;
-  margin: 0;
-  font: 13px system-ui, sans-serif;
-  text-align: center;
-  color: #c8c8d4;
 }

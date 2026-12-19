@@ -77,6 +77,8 @@ function setValue(next) {
   dirty = true;
   placeKnob();
   syncAria();
+  // 같은 페이지에서는 이벤트로, iframe 안에서는 메시지로 알린다.
+  controller.dispatchEvent(new CustomEvent(MESSAGE_CHANGE, { bubbles: true, detail: { value } }));
   notify(MESSAGE_CHANGE);
 }
 

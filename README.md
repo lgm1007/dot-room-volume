@@ -36,7 +36,7 @@
 | `Page Up` / `Page Down` | 10씩 올리고 내린다 |
 | `Home` / `End` | 0 / 100 |
 
-현재 값은 유리 손잡이의 높이로 보입니다. 맨 아래가 0이고 맨 위가 100입니다. 손잡이 안에는 그 자리의 그림이 조금 크게 비칩니다. 숫자 표시는 없고, 정확한 값은 `aria-valuenow` 와 `postMessage` 로 알 수 있습니다.
+현재 값은 유리 손잡이의 높이로 보입니다. 맨 아래가 0이고 맨 위가 100입니다. 손잡이 안에는 그 자리의 그림이 조금 크게 비칩니다. 숫자 표시는 없고, 정확한 값은 `volume-room:change` 이벤트와 `aria-valuenow` 로 알 수 있습니다.
 
 ## 로컬에서 열기
 
@@ -50,51 +50,91 @@ python3 -m http.server 4340
 
 처음 값은 20입니다. 주소에 `?value=70` 처럼 붙이면 그 값으로 시작합니다.
 
-## iframe 으로 넣기
+## 볼륨 조절 컴포넌트로 쓰기
 
-이 폴더를 그대로 정적 호스팅하거나 다른 사이트의 정적 폴더에 복사한 뒤 `index.html` 을 iframe 으로 띄웁니다.
+소리를 재생하는 페이지에 붙여 실제 볼륨 조절기로 쓸 수 있습니다. 빌드 도구는 필요 없습니다.
+
+### 1. 파일 복사
+
+`styles.css` 와 `src/` 를 프로젝트에 복사합니다. 아래 예제는 `volume-room/` 폴더에 넣었다고 가정합니다.
+
+### 2. 마크업 넣기
 
 ```html
-<iframe
-  src="/playground/volume-room/index.html"
-  title="도트 방 볼륨 컨트롤러"
-  style="width: 100%; height: 80vh; border: 0"
-></iframe>
+<link rel="stylesheet" href="./volume-room/styles.css" />
+
+<audio id="player" src="./music.mp3" controls loop></audio>
+
+<div style="width: 280px; height: 480px">
+  <div class="app" id="app">
+    <div
+      class="controller"
+      id="controller"
+      role="slider"
+      tabindex="0"
+      aria-label="볼륨"
+      aria-orientation="vertical"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="20"
+    >
+      <div class="track"><canvas id="screen" aria-hidden="true"></canvas></div>
+      <div class="knob" id="knob" aria-hidden="true"><canvas id="lens"></canvas></div>
+    </div>
+  </div>
+</div>
 ```
 
-컨트롤러는 iframe 크기에 맞춰 스스로 크기를 정하고 스크롤을 만들지 않습니다. 틀의 비율이 대략 1:1.8 로 세로가 길어서 iframe 도 세로로 길게 잡아야 그림이 크게 보입니다. 배경은 `#0a0a0b` 입니다.
+컨트롤러는 바깥 상자에 맞춰 스스로 크기를 정하므로 상자의 너비와 높이를 꼭 지정합니다. 세로로 긴 상자에서 크게 보입니다.
 
-휠을 컨트롤러 위에서 굴리면 값이 바뀌고 바깥 페이지는 스크롤되지 않습니다.
+### 3. 소리에 연결하기
 
-### 바깥 화면으로 보내는 메시지
+```html
+<script type="module">
+  import './volume-room/src/main.js';
 
-`window.parent.postMessage` 로 보냅니다. iframe 안에 있을 때만 보냅니다.
+  const player = document.getElementById('player');
+  const controller = document.getElementById('controller');
 
-| `type` | 보내는 때 | 내용 |
-| --- | --- | --- |
-| `volume-room:ready` | 준비가 끝났을 때 한 번 | `{ type, value }` |
-| `volume-room:change` | 값이 바뀔 때마다 | `{ type, value }` |
+  const apply = (value) => {
+    player.volume = value / 100; // 0~100 을 0~1 로 바꾼다
+  };
 
-`value` 는 0~100 사이의 정수입니다.
+  controller.addEventListener('volume-room:change', (event) => apply(event.detail.value));
+  apply(window.volumeRoom.value); // 처음 값 맞추기
+</script>
+```
+
+`<video>` 도 같은 방법으로 연결합니다. iOS Safari 는 `volume` 값을 바꿔도 소리 크기가 달라지지 않으므로 Web Audio 의 `GainNode` 를 씁니다.
 
 ```js
-window.addEventListener('message', (event) => {
-  if (event.source !== iframe.contentWindow) return;
-  if (event.data?.type === 'volume-room:change') {
-    console.log('볼륨', event.data.value);
-  }
-});
+const audioContext = new AudioContext();
+const gain = audioContext.createGain();
+audioContext.createMediaElementSource(player).connect(gain).connect(audioContext.destination);
+
+// 브라우저는 사용자가 조작한 뒤에만 소리를 허용한다.
+player.addEventListener('play', () => audioContext.resume());
+
+const apply = (value) => {
+  gain.gain.value = value / 100;
+};
 ```
 
-### 바깥 화면에서 값 정하기
+### 값 읽고 쓰기
 
-```js
-iframe.contentWindow.postMessage({ type: 'volume-room:set', value: 70 }, '*');
-```
+| 이름 | 설명 |
+| --- | --- |
+| `volume-room:change` 이벤트 | 값이 바뀔 때마다 `#controller` 에서 발생한다. `event.detail.value` 는 0~100 정수 |
+| `window.volumeRoom.value` | 현재 값 |
+| `window.volumeRoom.set(70)` | 값을 정한다. 0~100 범위로 맞춰지고, 값이 바뀌면 이벤트도 발생한다 |
 
-`value` 는 숫자여야 하고 0~100 범위로 맞춰집니다. 값이 실제로 바뀌면 `volume-room:change` 가 돌아옵니다.
+저장해 둔 볼륨을 되살릴 때는 이벤트를 연결한 뒤 `volumeRoom.set()` 을 부르면 됩니다.
 
-같은 출처라면 `iframe.contentWindow.volumeRoom.value` 로 값을 읽고 `volumeRoom.set(70)` 으로 정할 수도 있습니다.
+### 주의할 점
+
+- 요소를 `id` 로 찾으므로 한 페이지에 하나만 넣을 수 있고, `app`, `controller`, `knob`, `screen`, `lens` 를 다른 요소의 `id` 로 쓰면 안 됩니다.
+- `main.js` 는 불러올 때 마크업이 이미 있어야 합니다. React 나 Vue 에서는 화면에 붙은 뒤에 `import()` 로 불러옵니다. 제거 함수가 없어서 붙였다 떼기를 되풀이하는 화면에는 맞지 않습니다.
+- 컨트롤러 위에서 휠을 굴리면 값이 바뀌고 페이지는 스크롤되지 않습니다.
 
 ## 접근성
 
@@ -106,10 +146,10 @@ iframe.contentWindow.postMessage({ type: 'volume-room:set', value: 70 }, '*');
 
 ```
 volume-room/
-├── index.html      컨트롤러 마크업(틀, 그림 캔버스, 유리 손잡이)
+├── index.html      시연 페이지
 ├── styles.css      캡슐 틀과 유리 손잡이 모양
 ├── src/
-│   ├── main.js     크기 맞춤, 조작, 손잡이 렌즈, 접근성 속성, postMessage
+│   ├── main.js     크기 맞춤, 조작, 손잡이 렌즈, 접근성 속성, 값 변경 알림
 │   ├── scene.js    방 그림과 소년, 밤낮 색 보정과 빛
 │   ├── sprites.js  도트 스프라이트(소년, 기타, 앰프 등)
 │   └── gfx.js      픽셀 버퍼와 색 도구
