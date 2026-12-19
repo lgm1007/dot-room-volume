@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <title>도트 방 볼륨 컨트롤러</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app" id="app">
+      <div
+        class="controller"
+        id="controller"
+        role="slider"
+        tabindex="0"
+        aria-label="볼륨"
+        aria-orientation="vertical"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="20"
+        aria-valuetext="볼륨 20"
+      >
+        <div class="track">
+          <canvas id="screen" width="80" height="152" aria-hidden="true"></canvas>
+        </div>
+        <div class="knob" id="knob" aria-hidden="true">
+          <canvas id="lens"></canvas>
+        </div>
+      </div>
+    </main>
+    <noscript>
+      <p class="noscript">이 컨트롤러는 자바스크립트를 켜야 동작합니다.</p>
+    </noscript>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
