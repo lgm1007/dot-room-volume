@@ -7,6 +7,10 @@
 
 빌드 도구와 외부 의존성이 없습니다. `index.html`, CSS, ES 모듈 JS만으로 동작하고 그림은 모두 코드로 그립니다. 이미지 파일, 웹폰트, CDN을 불러오지 않습니다. 실제 소리는 나지 않습니다.
 
+<p align="center">
+  <img src="./docs/demo.gif" width="340" alt="유리 손잡이를 올리면 밤이던 방이 낮이 되고 자던 소년이 일어나 기타를 친다. 다시 내리면 밤이 되어 소년이 잠든다" />
+</p>
+
 ## 시연 화면
 
 | 볼륨 0 | 볼륨 50 | 볼륨 100 |
@@ -154,6 +158,7 @@ volume-room/
 │   ├── sprites.js  도트 스프라이트(소년, 기타, 앰프 등)
 │   └── gfx.js      픽셀 버퍼와 색 도구
 ├── docs/
+│   ├── demo.gif      README 에 쓰는 시연 녹화
 │   └── screenshots/  README 에 쓰는 실행 화면
 ├── README.md
 └── .gitignore
