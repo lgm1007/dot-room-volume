@@ -2,6 +2,8 @@
 
 위아래로 움직여 음량을 조절하는 세로형 볼륨 컨트롤러입니다. 캡슐 모양 틀 안에 도트로 그린 방이 들어 있고, 그 위를 투명한 유리 손잡이가 오르내립니다. 볼륨 값에 따라 방의 시간과 소년의 행동이 바뀝니다.
 
+**체험해 보기**: [https://lgm1007-playground.ourz.workers.dev/play/volume-room](https://lgm1007-playground.ourz.workers.dev/play/volume-room)
+
 - 볼륨을 내리면 방이 어두워져 밤이 되고 소년이 침대에서 잡니다.
 - 볼륨을 올리면 방이 밝아져 낮이 되고 소년이 이어폰을 끼고 일렉기타를 칩니다.
 
